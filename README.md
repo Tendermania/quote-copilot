@@ -18,6 +18,9 @@ Because the PDF is generated from the structured quote (never from free-form lay
 - Highball adds more included revisions, buffer and usage licensing; extra rounds are priced automatically.
 - **Quotes** tracks won/lost per tier so you can see whether you can afford to price higher.
 
+## Single-file Windows app
+Run `scripts/build-exe.sh` to build `dist/QuoteCopilot.exe`: one file with the app, its pages and every library inside. Double-click it; your browser opens. Your data is saved in a `data` folder next to the `.exe`. (Windows may show a SmartScreen warning because the file isn't code-signed: More info > Run anyway.)
+
 ## Setup
 Needs [Node.js](https://nodejs.org) 20+.
 

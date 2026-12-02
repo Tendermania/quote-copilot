@@ -9,6 +9,8 @@ import { priceAll, priceQuote, goalTarget, suggestLevel, baseDayRate, LEVELS, US
 import { renderQuotePdf } from "./lib/pdf.js";
 import * as ai from "./lib/ai.js";
 import { importBrand } from "./lib/site.js";
+import { IS_SEA, embedded } from "./lib/paths.js";
+import { spawn } from "node:child_process";
 
 const PORT = +process.env.PORT || 5421;
 const PUB = path.join(ROOT, "public");
@@ -113,7 +115,7 @@ async function api(req, res, url) {
   return json(res, 404, { error: "Not found" });
 }
 
-http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   // localhost only, and refuse requests that come from other websites
   const host = (req.headers.host || "").split(":")[0];
@@ -121,6 +123,13 @@ http.createServer(async (req, res) => {
   if (req.headers.origin && new URL(req.headers.origin).host !== req.headers.host) { res.writeHead(403); return res.end("Forbidden"); }
   try {
     if (url.pathname.startsWith("/api/")) return await api(req, res, url);
+    if (IS_SEA && req.method === "GET") { // single-file build: pages are embedded in the executable
+      const name = url.pathname === "/" ? "index.html" : url.pathname === "/shared/pricing.js" ? "pricing.js" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      const data = embedded(name);
+      if (!data) { res.writeHead(404); return res.end("Not found"); }
+      res.writeHead(200, { "content-type": MIME[path.extname(name)] || "application/octet-stream", "cache-control": "no-cache" });
+      return res.end(data);
+    }
     if (url.pathname === "/shared/pricing.js") { res.writeHead(200, { "content-type": MIME[".js"], "cache-control": "no-cache" }); return fs.createReadStream(path.join(ROOT, "lib", "pricing.js")).pipe(res); }
     const rel = url.pathname === "/" ? "index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
     const f = path.resolve(PUB, rel);
@@ -131,4 +140,19 @@ http.createServer(async (req, res) => {
     console.error(e);
     if (!res.headersSent) json(res, 500, { error: e.message || "Server error" });
   }
-}).listen(PORT, "127.0.0.1", () => console.log(`Quote Copilot running at http://localhost:${PORT}`));
+});
+server.requestTimeout = 15 * 60 * 1000; // AI calls (especially local models) can run for minutes
+function openBrowser(u) {
+  if (process.env.OPEN_BROWSER !== "1" && !(IS_SEA && process.env.NO_OPEN !== "1")) return; // the .exe opens your browser itself
+  const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", "", u]] : process.platform === "darwin" ? ["open", [u]] : ["xdg-open", [u]];
+  try { spawn(cmd, args, { detached: true, stdio: "ignore", windowsHide: true }).unref(); } catch { /* the URL is printed either way */ }
+}
+const APP_URL = `http://localhost:${PORT}`;
+server.on("error", async (e) => {
+  if (e.code !== "EADDRINUSE") throw e;
+  const ours = await fetch(`http://127.0.0.1:${PORT}/api/status`).then((r) => r.ok, () => false);
+  if (ours) { console.log(`Quote Copilot is already running at ${APP_URL}. Opening it.`); openBrowser(APP_URL); process.exit(0); }
+  console.error(`Port ${PORT} is used by another program. Close it, or start with a different PORT (e.g. PORT=5422).`);
+  process.exit(1);
+});
+server.listen(PORT, "127.0.0.1", () => { console.log(`Quote Copilot running at ${APP_URL}`); openBrowser(APP_URL); });
