@@ -1,18 +1,8 @@
-# Quote Copilot: build status / handoff
+# Quote Copilot: status
 
-Local-first app (Node + browser UI, same style as career-copilot): paste a client brief, review the scope,
-pick a Lowball / Midball / Highball price, preview and download a branded quote PDF.
+All planned features are built and tested end to end in a browser (brief -> scope -> tier choice -> preview -> PDF download -> quotes list).
+Tested: offline brief reader, pricing engine, PDF rendering (3 pages for a typical quote), tier gating, local-model path against a mock OpenAI-compatible server.
 
-## Done
-- lib/store.js     JSON store (data/), studio settings + defaults, quote history, numbering
-- lib/pricing.js   pricing engine (tiers, rate floor, goal fitting, usage, rush, rounds, deposit). Pure; also served to the browser at /shared/pricing.js
-- lib/brief.js     offline brief reader (no AI needed) + normalizeDraft
-- lib/pdf.js       pdfkit renderer: one source of truth for the PDF layout
-- lib/ai.js        AI layer: Claude, OpenAI-compatible, Ollama / LM Studio (local), Claude Code login
-- lib/site.js      import brand name/colours/logo from your website
-- server.js        localhost API
+Not tested live: real Claude/OpenAI keys, Ollama with a real model, the website importer against a real site (sandbox network is restricted).
 
-## Remaining (see bottom of this file for what's checked off)
-- [ ] public/ UI (wizard: Brief > Scope > Pricing > Preview; Quotes; Studio; Brand; Settings)
-- [ ] README.md
-- [ ] end-to-end test run in a browser
+Ideas for later: Framer-specific colour extraction, multiple currencies per quote, e-signature link, invoice PDF from an accepted quote, a "rate card" page.
