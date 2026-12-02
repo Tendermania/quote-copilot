@@ -1,0 +1,10 @@
+{
+  "name": "quote-copilot",
+  "version": "1.0.0",
+  "description": "Turn a client brief into a professional motion-design quote PDF with low / mid / high pricing.",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js", "test": "node scripts/test.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "pdfkit": "^0.17.2" }
+}
