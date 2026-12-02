@@ -44,7 +44,7 @@ export function renderStudio(root) {
       field("Day rate override", inp(s, "dayRate", { num: true, min: 0, onChange: save }), "0 = use level"), field("Rate floor /day", inp(s, "minDayRate", { num: true, onChange: save })),
       field("Min project fee", inp(s, "minProjectFee", { num: true, onChange: save })), field("Round prices to", inp(s, "rounding", { num: true, onChange: save }), "e.g. 25")),
       h("h4", { style: "margin-top:14px" }, "Day rate by level"), lr,
-      h("div", { class: "grid g4", style: "margin-top:14px" }, field("Overhead %", inp(s, "overheadPct", { pct: true, onChange: save }), "software, render, insurance"), field("Tax %", inp(s, "taxPct", { num: true, onChange: save })), field("Tax label", inp(s, "taxLabel", { onChange: save })),
+      h("div", { class: "grid g4", style: "margin-top:14px" }, field("Overhead %", inp(s, "overheadPct", { pct: true, onChange: save }), "software, render"), field("Tax %", inp(s, "taxPct", { num: true, onChange: save })), field("Tax label", inp(s, "taxLabel", { onChange: save })),
         h("div", { style: "padding-top:22px" }, chk("List overhead as its own line", s, "itemizeOverhead", save)))),
     h("div", { class: "grid g3" }, ["low", "mid", "high"].map(tierCard)),
     h("div", { class: "card" }, h("h3", {}, "Licensing uplift by usage"), usage),

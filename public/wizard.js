@@ -91,8 +91,8 @@ function stepScope(root, goStep) {
 
   const sumArea = area(d.project, "summary", { rows: 3, onChange: dirty });
   const proj = h("div", { class: "card" }, h("h3", {}, "Project"),
-    h("div", { class: "grid g2" },
-      field("Project title", inp(d.project, "title", { onChange: dirty })),
+    h("div", { class: "grid g3" },
+      h("div", { class: "span2" }, field("Project title", inp(d.project, "title", { onChange: dirty }))),
       field("Delivery / deadline", inp(d.project, "deadlineText", { placeholder: "e.g. January 28, 2027", onChange: dirty })),
       field("Days until deadline", inp(d.project, "deadlineDays", { num: true, nullable: true, min: 0, onChange: dirty }), "drives rush fees"),
       field("Usage", sel(d.project, "usage", Object.entries(S.meta.USAGE), { onChange: dirty })),
@@ -110,7 +110,7 @@ function stepScope(root, goStep) {
       h("td", { style: "width:80px" }, inp(x, "qty", { num: true, min: 0, step: 1, onChange: dirty, label: "Qty" })),
       h("td", { style: "width:90px" }, inp(x, "days", { num: true, min: 0, step: 0.25, onChange: () => { x.assumed = x.assumed; dirty(); }, label: "Days" })),
       h("td", { style: "width:90px" }, inp(x, "complexity", { num: true, min: 0.3, step: 0.1, onChange: dirty, label: "Complexity" })),
-      h("td", { style: "width:130px" }, sel(x, "phase", Object.entries(PHASES), { onChange: dirty, label: "Phase" })),
+      h("td", { style: "width:150px" }, sel(x, "phase", Object.entries(PHASES), { onChange: dirty, label: "Phase" })),
       h("td", { style: "width:40px" }, h("button", { class: "btn sm ghost danger", type: "button", "aria-label": "Remove line", onclick: () => { d.deliverables.splice(i, 1); drawRows(); dirty(); } }, "✕")))));
   };
   drawRows();
@@ -192,8 +192,8 @@ function stepPricing(root, goStep) {
       h("div", {},
         h("div", { class: "card" }, h("h3", {}, `${p.tierLabel}: tune this quote`),
           h("div", { class: "grid g3" },
-            field("Rate multiplier", ovBind("rateMult", { num: true, step: 0.05, min: 0.3 }), `× ${fmt(p.baseRate)}`),
-            field("Time buffer %", inp(o("padding"), "padding", { pct: true, onChange: recompute }), "padding on days"),
+            field("Rate multiplier", ovBind("rateMult", { num: true, step: 0.05, min: 0.3 })),
+            field("Time buffer %", inp(o("padding"), "padding", { pct: true, onChange: recompute })),
             field("Revision rounds", ovBind("rounds", { num: true, step: 1, min: 0 })),
             field("Usage multiplier", ovBind("usageMult", { num: true, step: 0.1, min: 0 })),
             field("Project mgmt %", inp(o("pmPct"), "pmPct", { pct: true, onChange: recompute })),
